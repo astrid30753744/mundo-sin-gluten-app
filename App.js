@@ -1,34 +1,61 @@
-import React from 'react';
-import { StatusBar } from 'expo-status-bar';
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
-import HomeScreen from './src/screens/HomeScreen';
-import ScanScreen from './src/screens/ScanScreen';
-import ResultsScreen from './src/screens/ResultsScreen';
-import ManualScreen from './src/screens/ManualScreen';
-import CSVScreen from './src/screens/CSVScreen';
-import ConfigScreen from './src/screens/ConfigScreen';
-import HistoryScreen from './src/screens/HistoryScreen';
-
-const Stack = createNativeStackNavigator();
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  Button,
+  Image,
+  StyleSheet,
+  Alert,
+} from "react-native";
+import * as ImagePicker from "expo-image-picker";
 
 export default function App() {
+  const [image, setImage] = useState(null);
+
+  const takePhoto = async () => {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+
+    if (!permission.granted) {
+      Alert.alert("Permiso necesario", "Necesitamos acceso a la cámara");
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      quality: 1,
+      base64: true,
+    });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+  };
+
   return (
-    <NavigationContainer>
-      <StatusBar style="auto" />
-      <Stack.Navigator
-        initialRouteName="Home"
-        screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
-      >
-        <Stack.Screen name="Home" component={HomeScreen} />
-        <Stack.Screen name="Scan" component={ScanScreen} />
-        <Stack.Screen name="Results" component={ResultsScreen} />
-        <Stack.Screen name="Manual" component={ManualScreen} />
-        <Stack.Screen name="CSV" component={CSVScreen} />
-        <Stack.Screen name="Config" component={ConfigScreen} />
-        <Stack.Screen name="History" component={HistoryScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <View style={styles.container}>
+      <Text style={styles.title}>📸 Escanear productos</Text>
+
+      <Button title="Sacar Foto" onPress={takePhoto} />
+
+      {image && (
+        <Image source={{ uri: image }} style={styles.image} />
+      )}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  title: {
+    fontSize: 22,
+    marginBottom: 20,
+  },
+  image: {
+    width: 300,
+    height: 300,
+    marginTop: 20,
+  },
+});
